@@ -11,9 +11,24 @@ export function AdminTable({ users, setUsers, fetchUsers, API }) {
     position: "",
   });
 
+  const [editId, setEditId] = useState(null);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    lastname: "",
+    position: "",
+  });
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
+
+  const handleEditChange = (e) => { 
+    // console.log(e.target.value);
+    // alert(e.target.name)
+    // alert(e.target.value)
+    setEditForm({ ...editForm, [e.target.name]: e.target.value })
+   }
+   
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,7 +49,31 @@ export function AdminTable({ users, setUsers, fetchUsers, API }) {
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this user?")) return;
     await axios.delete(`${API}/${id}`);
-    setUsers(users.filter((user) => user.id !== id));
+    setUsers(users.filter((user) => user._id !== id));
+  };
+
+  const handleEdit = (user) => {
+    setEditId(user._id);
+    setEditForm({
+      name: user.name,
+      lastname: user.lastname,
+      position: user.position,
+    });
+    
+  };
+
+  const handleEditSave = async (id) => {
+    try {
+      await axios.put(`${API}/${id}`, editForm);
+      await fetchUsers();
+      setEditId(null);
+    } catch (error) {
+      console.error("Error updating members:", error);
+    }
+  };
+
+  const handleEditCancel = () => {
+    setEditId(null);
   };
 
   return (
@@ -79,18 +118,69 @@ export function AdminTable({ users, setUsers, fetchUsers, API }) {
         </thead>
         <tbody>
           {users.map((user) => (
-            <tr key={user.id} className="bg-white">
-              <td className="border p-2 ">{user.name}</td>
-              <td className="border p-2 ">{user.lastname}</td>
-              <td className="border p-2 ">{user.position}</td>
-              <td className="border p-2 ">
-                <button
-                  onClick={() => handleDelete(user.id)}
-                  className="cursor-pointer bg-rose-400 hover:bg-rose-500 text-white px-2 rounded-xl"
-                >
-                  Delete
-                </button>
-              </td>
+            <tr key={user._id} className="bg-white">
+              {editId === user._id ? (
+                <>
+                  <td className="border p-2 ">
+                    <input
+                      value={editForm.name}
+                      onChange={handleEditChange}
+                      name="name"
+                      className="bg-white w-24 px-2 rounded border"
+                    />
+                  </td>
+                  <td className="border p-2 ">
+                    <input
+                      value={editForm.lastname}
+                      onChange={handleEditChange}
+                      name="lastname"
+                      className="bg-white w-24 px-2 rounded border"
+                    />
+                  </td>
+                  <td className="border p-2 ">
+                    <input
+                      value={editForm.position}
+                      onChange={handleEditChange}
+                      name="position"
+                      className="bg-white w-24 px-2 rounded border"
+                    />
+                  </td>
+                  <td>
+                    <button
+                      onClick={() => handleEditSave(user._id)}
+                      className="cursor-pointer bg-teal-400 hover:bg-teal-500 text-white px-2 rounded-xl"
+                    >
+                      Save
+                    </button>
+                    <button
+                      onClick={handleEditCancel}
+                      className="cursor-pointer bg-gray-400 hover:bg-gray-500 text-white px-2 rounded-xl"
+                    >
+                      Cancel
+                    </button>
+                  </td>
+                </>
+              ) : (
+                <>
+                  <td className="border p-2 ">{user.name}</td>
+                  <td className="border p-2 ">{user.lastname}</td>
+                  <td className="border p-2 ">{user.position}</td>
+                  <td className="border p-2 ">
+                    <button
+                      onClick={() => handleEdit(user)}
+                      className="cursor-pointer bg-yellow-400 hover:bg-yellow-500 text-white px-2 rounded-xl"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(user._id)}
+                      className="cursor-pointer bg-rose-400 hover:bg-rose-500 text-white px-2 rounded-xl"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>
@@ -98,3 +188,5 @@ export function AdminTable({ users, setUsers, fetchUsers, API }) {
     </div>
   );
 }
+
+

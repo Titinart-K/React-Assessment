@@ -11,7 +11,7 @@ export function UserTable({ users }) {
         </thead>
         <tbody>
           {users.map((user) => (
-            <tr key={user.id} className="bg-white">
+            <tr key={user._id} className="bg-white">
               <td className="border p-2">{user.name}</td>
               <td className="border p-2">{user.lastname}</td>
               <td className="border p-2">{user.position}</td>
